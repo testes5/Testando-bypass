@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Bypass Link - Burla Linkvertise, Work.ink, Lootlabs & Mais</title>
+  <title>Bypass Tudo - Work.ink, Lootlabs, Linkvertise 2026</title>
   <style>
     body {
       font-family: Arial, Helvetica, sans-serif;
@@ -18,17 +18,14 @@
       padding: 20px;
       box-sizing: border-box;
     }
-    h1 {
-      margin-bottom: 10px;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.5);
-    }
+    h1 { margin-bottom: 10px; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
     .container {
       background: rgba(255,255,255,0.1);
       backdrop-filter: blur(10px);
       border-radius: 16px;
       padding: 30px 40px;
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       box-shadow: 0 8px 32px rgba(0,0,0,0.37);
       border: 1px solid rgba(255,255,255,0.18);
       text-align: center;
@@ -44,32 +41,25 @@
       color: white;
       outline: none;
     }
-    input[type="text"]::placeholder {
-      color: rgba(255,255,255,0.7);
-    }
+    input[type="text"]::placeholder { color: rgba(255,255,255,0.7); }
     button {
       background: #ff4757;
       color: white;
       border: none;
-      padding: 14px 40px;
+      padding: 14px 50px;
       font-size: 18px;
       border-radius: 8px;
       cursor: pointer;
       transition: all 0.3s;
       font-weight: bold;
     }
-    button:hover {
-      background: #ff6b81;
-      transform: translateY(-2px);
-    }
-    button:active {
-      transform: translateY(1px);
-    }
+    button:hover { background: #ff6b81; transform: translateY(-2px); }
     #status {
       margin-top: 25px;
-      min-height: 24px;
+      min-height: 60px;
       font-size: 15px;
       opacity: 0.9;
+      word-break: break-all;
     }
     .error { color: #ffeaa7; }
     .success { color: #2ed573; }
@@ -78,12 +68,12 @@
 <body>
 
   <div class="container">
-    <h1>Bypass Tudo</h1>
-    <p>Cole o link (Linkvertise, Work.ink, Lootlabs, etc.) e clique pra burlar e ir direto pro final</p>
+    <h1>Bypass Work.ink & Outros</h1>
+    <p>Cole o link de work.ink, lootlabs, linkvertise etc. e clique pra pular tudo direto pro final (atualizado 2026)</p>
 
-    <input type="text" id="linkInput" placeholder="Bote o link aqui..." autofocus />
+    <input type="text" id="linkInput" placeholder="Cole o link aqui..." autofocus />
 
-    <button onclick="bypassLink()">Bypass</button>
+    <button onclick="bypassLink()">Bypass Agora</button>
 
     <div id="status"></div>
   </div>
@@ -95,118 +85,64 @@
       let url = input.value.trim();
 
       if (!url) {
-        status.textContent = "Coloca um link primeiro, pô!";
+        status.textContent = "Bota um link aí primeiro!";
         status.className = "error";
         return;
       }
 
-      if (!url.startsWith("http")) {
-        url = "https://" + url;
-      }
+      if (!url.startsWith("http")) url = "https://" + url;
 
-      status.textContent = "Analisando e burlando... aguarda";
+      status.textContent = "Burlando... tentando os melhores serviços de 2026";
       status.className = "";
 
-      try {
-        const parsedUrl = new URL(url);
-        const hostname = parsedUrl.hostname.toLowerCase();
+      const bypassServices = [
+        { name: "bypass.link", url: `https://bypass.link/bypass?url=${encodeURIComponent(url)}` },
+        { name: "bypass.vip", url: `https://bypass.vip/?url=${encodeURIComponent(url)}` },
+        { name: "bypassunlock", url: `https://bypassunlock.com/?url=${encodeURIComponent(url)}` },
+        { name: "fallback fetch", url: null } // último: tenta fetch normal
+      ];
 
-        // Bypass específico pros sites que você pediu
-        if (hostname.includes("linkvertise.com") || hostname.includes("linkvertise.net")) {
-          // Truque pro Linkvertise: troca /download/ por /direct/
-          let finalUrl = url.replace(/\/download\//, "/direct/");
-          if (finalUrl === url) {
-            // Se não achou, usa o bypass geral
-            finalUrl = await generalBypass(url);
+      for (const service of bypassServices) {
+        try {
+          status.textContent = `Tentando ${service.name}...`;
+          
+          if (!service.url) {
+            // Fallback genérico se todos falharem
+            const final = await followRedirects(url);
+            if (final && final !== url) {
+              window.open(final, '_blank');
+              status.innerHTML = `Abri o final direto!<br><a href="${final}" target="_blank" style="color:#2ed573;">${final}</a>`;
+              status.className = "success";
+              return;
+            }
+            continue;
           }
-          openFinalUrl(finalUrl, status);
-        } else if (hostname.includes("work.ink") || hostname.includes("lootlabs.gg") || hostname.includes("lootdest") || hostname.includes("lootlinks") || hostname.includes("rekonise") || hostname.includes("mboost")) {
-          // Pros outros: usa serviço externo especializado (bypass.city, que suporta esses)
-          const bypassUrl = `https://bypass.city/bypass?bypass=${encodeURIComponent(url)}`;
-          openFinalUrl(bypassUrl, status, "Burlando via serviço externo...");
-        } else {
-          // Links genéricos: segue redirecionamentos
-          const finalUrl = await followRedirects(url);
-          openFinalUrl(finalUrl, status);
-        }
 
-      } catch (err) {
-        console.error(err);
-        status.textContent = "Deu ruim: " + err.message;
-        status.className = "error";
-        // Fallback: abre o original em nova aba
-        setTimeout(() => window.open(url, '_blank'), 1500);
+          // Abre o bypass service em nova aba (eles redirecionam pro final)
+          window.open(service.url, '_blank');
+          status.innerHTML = `Tentando via ${service.name} (abre em nova aba)<br>Se não funcionar, copia esse link e testa manual: <a href="${service.url}" target="_blank" style="color:#2ed573;">${service.url}</a>`;
+          status.className = "success";
+          return; // Para após tentar o primeiro (pra não abrir 3 abas de uma vez)
+
+        } catch (e) {
+          console.log(`Falhou ${service.name}:`, e);
+          // Continua pro próximo
+        }
       }
+
+      // Se nada der certo
+      status.textContent = "Nenhum serviço burlou dessa vez... Work.ink tá forte em 2026. Tenta instalar a extensão FastForward no Chrome/Firefox ou usa o bypass.link manualmente.";
+      status.className = "error";
+      setTimeout(() => window.open(url, '_blank'), 2000);
     }
 
     async function followRedirects(url) {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 12000);
-
-      const response = await fetch(url, {
-        method: 'HEAD',
-        redirect: 'follow',
-        mode: 'no-cors',
-        signal: controller.signal
-      });
-
-      clearTimeout(timeoutId);
-      let finalUrl = response.url || url;
-
-      if (!finalUrl || finalUrl === url) {
-        finalUrl = await getFinalUrlWithIframe(url);
+      try {
+        const res = await fetch(url, { method: 'HEAD', redirect: 'follow', mode: 'no-cors' });
+        return res.url || url;
+      } catch {
+        return url;
       }
-
-      return finalUrl;
-    }
-
-    async function generalBypass(url) {
-      // Fallback pro bypass.city pros genéricos se precisar
-      return `https://bypass.city/bypass?bypass=${encodeURIComponent(url)}`;
-    }
-
-    function openFinalUrl(finalUrl, status, msg = "Consegui! Indo pra:") {
-      if (finalUrl) {
-        status.innerHTML = `${msg}<br><a href="${finalUrl}" target="_blank" style="color:#2ed573; word-break:break-all;">${finalUrl}</a>`;
-        status.className = "success";
-        // Redireciona auto (descomente se quiser)
-        // window.location.href = finalUrl;
-        // Ou abre em nova aba
-        window.open(finalUrl, '_blank');
-      } else {
-        status.textContent = "Não consegui burlar dessa vez... tenta manual.";
-        status.className = "error";
-      }
-    }
-
-    function getFinalUrlWithIframe(url) {
-      return new Promise((resolve) => {
-        const iframe = document.createElement("iframe");
-        iframe.style.display = "none";
-        iframe.src = url;
-        document.body.appendChild(iframe);
-
-        let attempts = 0;
-        const maxAttempts = 40;
-
-        const check = setInterval(() => {
-          attempts++;
-          try {
-            const loc = iframe.contentWindow.location.href;
-            if (loc && loc !== url && loc !== "about:blank") {
-              clearInterval(check);
-              document.body.removeChild(iframe);
-              resolve(loc);
-            }
-          } catch (e) {}
-
-          if (attempts >= maxAttempts) {
-            clearInterval(check);
-            document.body.removeChild(iframe);
-            resolve(url);
-          }
-        }, 300);
-      });
     }
   </script>
 
